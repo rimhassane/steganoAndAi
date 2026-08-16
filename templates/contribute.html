@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="max-w-3xl mx-auto card-dark p-6 rounded-2xl">
+    <h2 class="text-xl font-semibold">Gestion de contribution</h2>
+    <p class="muted text-sm mt-2">Ici vous pouvez gérer votre consentement pour partager vos images signées afin d'améliorer le modèle de détection IA.</p>
+
+    <form method="post" class="mt-4">
+      {{ form.hidden_tag() }}
+      <div class="flex items-center gap-3">
+        <label class="inline-flex items-center">
+          {{ form.contribute() }}
+          <span class="ml-2 text-sm muted">Je consens à ce que mes images signées soient utilisées pour l'entraînement (anonymisées)</span>
+        </label>
+        <button class="px-3 py-1 btn-accent rounded">Enregistrer</button>
+      </div>
+    </form>
+
+    <h3 class="mt-6 font-semibold">Vos images signées</h3>
+    <form method="post" action="{{ url_for('manage_sharing') }}">
+      <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+        {% for img in images %}
+          <label class="p-3 border rounded flex items-center gap-3">
+            <input type="checkbox" name="shared_{{ img.id }}" {% if img.shared_for_training %}checked{% endif %} />
+            <img src="{{ url_for('uploaded_file', filename=img.filename) }}" class="thumb" />
+            <div class="text-sm">
+              <div>{{ img.filename }}</div>
+              <div class="muted text-xs">Signé le {{ img.timestamp.strftime('%Y-%m-%d') }}</div>
+            </div>
+          </label>
+        {% endfor %}
+      </div>
+      <div class="mt-4 text-right">
+        <button type="submit" class="px-4 py-2 btn-accent rounded">Mettre à jour le partage</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

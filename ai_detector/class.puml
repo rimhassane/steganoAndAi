@@ -1,0 +1,65 @@
+@startuml Class_AI_Detector
+skinparam classAttributeIconSize 0
+
+class DatasetDownloader {
+  +downloadCifakeDataset(): string
+  +downloadAIvsHumanDataset(): string
+  +printStructure(path: string, maxLevel: int): void
+}
+
+class ModelTrainer {
+  -imgSize: Tuple<int,int>
+  -batchSize: int
+  -epochs: int
+  -valSplit: float
+  -seed: int
+  +listCifake(basePath: string): List<Tuple>
+  +loadImage(path: string, label: int): Tuple<Tensor,int>
+  +makeDataset(paths: List<string>, labels: List<int>, training: boolean): Dataset
+  +buildModel(): CNNModel
+  +train(): History
+  +plotTrainingCurve(history: History): void
+}
+
+class CNNModel {
+  -inputShape: Tuple<int,int,int>
+  -architecture: string
+  +compile(optimizer: string, loss: string): void
+  +fit(trainData: Dataset, valData: Dataset, epochs: int): History
+  +predict(image: ndarray): float
+  +save(path: string): void
+  +loadModel(path: string): CNNModel
+}
+
+class ModelConverter {
+  +convertH5ToKeras(inputPath: string, outputPath: string): void
+}
+
+class ImagePredictor {
+  -modelPath: string
+  +loadModel(): CNNModel
+  +predictImage(imagePath: string): PredictionResult
+}
+
+class ModelComparator {
+  -modelsConfig: List<Tuple<string,string>>
+  +loadModels(): void
+  +predict(model: CNNModel, imagePath: string): PredictionResult
+  +compareAll(folder: string): void
+  +displayResults(rows: List): void
+}
+
+class PredictionResult {
+  -imagePath: string
+  -label: string
+  -confidence: float
+}
+
+ModelTrainer ..> CNNModel : entraîne et crée le modèle
+ModelConverter ..> CNNModel : convertit et régénère le modèle
+ImagePredictor --> CNNModel : charge et interroge le modèle
+ImagePredictor ..> PredictionResult : produit un résultat de prédiction
+ModelComparator "1" --> "0..*" CNNModel : charge plusieurs modèles pour comparaison
+ModelComparator ..> PredictionResult : génère un résultat par modèle
+
+@enduml

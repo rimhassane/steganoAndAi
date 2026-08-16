@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="max-w-xl mx-auto card-dark p-8 rounded-2xl">
+    <div class="flex items-start gap-4">
+      <div class="w-12 h-12 rounded-lg bg-gradient-to-tr from-emerald-700 to-green-500 flex items-center justify-center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12l4 4L21 2" stroke="white" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <h2 class="text-lg font-semibold">Vérifier une image signée</h2>
+        <p class="text-sm muted mt-1">Téléchargez une image signée et vérifiez si la signature est authentique.</p>
+      </div>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="mt-4 upload-form">
+      {{ form.hidden_tag() }}
+      <div class="mb-3 file-drop">
+        <label class="block text-sm text-slate-600">{{ form.file.label }}</label>
+        {{ form.file(class_='w-full mt-2') }}
+        <div class="mt-3 text-xs text-slate-400">Glisser-déposer ou cliquez — max 10MB. Types: PNG/JPG/JPEG</div>
+        <div class="preview-area mt-3" aria-hidden="true"></div>
+      </div>
+      <div class="text-right">{{ form.submit(class_='px-4 py-2 bg-emerald-500 text-white rounded') }}</div>
+    </form>
+
+    {% if result %}
+      <div class="mt-6 p-4 rounded bg-white border">
+        <div class="font-semibold {{ 'text-green-700' if result.ok }} {{ 'text-red-700' if not result.ok }}">{{ result.message }}</div>
+
+        {% if result.payload %}
+          <div class="mt-3 text-xs text-slate-600">
+            <div><strong>Signé par</strong>: {{ result.payload.username }}</div>
+            <div><strong>Horodatage</strong>: {{ result.payload.timestamp }}</div>
+            <div class="mt-2">
+              <label class="block text-xs text-slate-500">Signature (base64)</label>
+              <pre id="payload-signature" class="text-xs p-2 bg-slate-50 border rounded whitespace-normal break-words">{{ result.payload.signature }}</pre>
+              <div class="mt-2">
+                <button data-clipboard-target="#payload-signature" class="px-3 py-1 bg-slate-800 text-white text-xs rounded">Copier</button>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

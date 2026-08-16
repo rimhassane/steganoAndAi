@@ -1,0 +1,22 @@
+# Python virtual environment
+venv/
+
+# Model files
+*.h5
+*.keras
+
+# Dataset and image artifacts
+*.png
+*.jpg
+*.jpeg
+
+# Bytecode
+__pycache__/
+*.py[cod]
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db

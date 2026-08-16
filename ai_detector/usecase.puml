@@ -1,0 +1,22 @@
+@startuml UseCase_AI_Detector
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Utilisateur" as Utilisateur
+actor "Data Scientist" as DataScientist
+
+rectangle "AI Detector" {
+  usecase "Télécharger le dataset" as UC1
+  usecase "Entraîner le modèle CNN" as UC2
+  usecase "Convertir / sauvegarder le modèle" as UC3
+  usecase "Comparer plusieurs modèles" as UC4
+  usecase "Prédire une image\n(réelle / générée par IA)" as UC5
+}
+
+DataScientist --> UC1 : télécharge les données d'entraînement
+DataScientist --> UC2 : lance l'entraînement du modèle
+DataScientist --> UC3 : convertit le modèle entraîné
+DataScientist --> UC4 : compare les performances des modèles
+Utilisateur --> UC5 : soumet une image pour vérification
+
+@enduml

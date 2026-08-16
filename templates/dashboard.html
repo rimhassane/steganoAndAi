@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="card-dark p-6 rounded-2xl">
+      <h3 class="text-lg font-semibold mb-3">Bienvenue, <span class="text-indigo-300">{{ current_user.username }}</span></h3>
+      <p class="text-sm muted">Utilisez le menu pour signer une image ou vérifier une image déjà signée.</p>
+
+        <div class="mt-4 flex gap-3">
+          <a href="{{ url_for('sign_image') }}" class="px-4 py-2 bg-indigo-600 text-black rounded">Signer</a>
+          <a href="{{ url_for('verify_image') }}" class="px-4 py-2 bg-green-600 text-black rounded">Vérifier</a>
+          <a href="{{ url_for('contribute') }}" class="px-4 py-2 bg-white/5 text-black rounded">Gérer contribution</a>
+        </div>
+    </div>
+
+    <div class="card-dark p-6 rounded-2xl">
+      <h4 class="font-semibold mb-3">Images signées</h4>
+      {% if images %}
+        <ul class="space-y-3">
+        {% for img in images %}
+          <li class="border rounded p-3 flex items-center gap-4 justify-between border-[rgba(255,255,255,0.03)]">
+            <div class="flex items-center gap-4">
+              <img src="{{ url_for('uploaded_file', filename=img.filename) }}" alt="img" class="w-24 h-24 object-cover rounded" />
+              <div>
+                <div class="text-sm font-medium">{{ img.filename }}</div>
+                <div class="text-xs muted">signé le {{ img.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+              </div>
+            </div>
+            <div class="flex gap-3 items-center">
+              <a href="{{ url_for('uploaded_file', filename=img.filename) }}" download class="px-3 py-1 bg-indigo-600 text-white rounded text-xs">Télécharger</a>
+              <button data-modal-open="modal-{{ img.id }}" class="px-3 py-1 bg-slate-100 text-slate-700 rounded text-xs">Voir détails</button>
+            </div>
+            <!-- modal -->
+            <div id="modal-{{ img.id }}" class="fixed inset-0 hidden flex items-center justify-center modal-backdrop">
+              <div class="w-11/12 md:w-1/2 bg-white rounded shadow p-6 z-20">
+                <h3 class="text-lg font-semibold">Détails - {{ img.filename }}</h3>
+                <div class="mt-3 text-sm text-slate-600">
+                  <div><strong>Signé par</strong>: {{ current_user.username }}</div>
+                  <div><strong>Horodatage</strong>: {{ img.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                  <div class="mt-3">
+                    <label class="block text-xs text-slate-500">Signature (base64)</label>
+                    <pre id="sig-{{ img.id }}" class="text-xs p-2 bg-slate-50 border rounded break-words">{{ img.signature }}</pre>
+                    <div class="mt-2 flex gap-2">
+                      <button data-clipboard-target="#sig-{{ img.id }}" class="px-3 py-1 bg-slate-800 text-white text-xs rounded">Copier</button>
+                      <a href="{{ url_for('uploaded_file', filename=img.filename) }}" download class="px-3 py-1 bg-indigo-600 text-white text-xs rounded">Télécharger</a>
+                      <button data-modal-close="modal-{{ img.id }}" class="px-3 py-1 bg-red-100 text-red-700 text-xs rounded">Fermer</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+        {% endfor %}
+        </ul>
+      {% else %}
+        <div class="text-sm text-slate-500">Aucune image signée pour le moment.</div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

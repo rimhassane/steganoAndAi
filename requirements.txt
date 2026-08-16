@@ -1,0 +1,11 @@
+Flask>=2.2
+Flask-Login>=0.6
+Flask-WTF>=1.0
+Flask-SQLAlchemy>=3.0
+python-dotenv>=1.0
+email-validator>=2.0
+Pillow>=9.0
+cryptography>=43.0
+stegano>=0.1.4
+tensorflow>=2.15
+numpy>=1.23

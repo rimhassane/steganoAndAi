@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+instance/
+.env
+*.db
+*.sqlite3
+
+# Modèle CNN (fichier volumineux, ~75MB) — à distribuer hors Git (LFS, stockage externe, etc.)
+ai_model/*.keras
+ai_model/*.h5

@@ -1,0 +1,36 @@
+@startuml Sequence_PredireImage
+actor Utilisateur
+participant "ImagePredictor" as IP
+participant "CNNModel" as CM
+participant "PIL.Image" as IMG
+participant "PredictionResult" as PR
+
+Utilisateur -> IP : L'utilisateur soumet une image à analyser
+activate IP
+
+IP -> CM : Le prédicteur charge le modèle entraîné
+activate CM
+CM --> IP : Le modèle est chargé
+deactivate CM
+
+IP -> IMG : Le prédicteur ouvre et redimensionne l'image
+activate IMG
+IMG --> IP : L'image est prête
+deactivate IMG
+
+IP -> IP : Le prédicteur normalise les pixels de l'image
+
+IP -> CM : Le prédicteur demande une prédiction sur l'image
+activate CM
+CM --> IP : Le modèle retourne un score de confiance
+deactivate CM
+
+IP -> PR : Le prédicteur crée le résultat avec le label et la confiance
+activate PR
+PR --> IP : Le résultat est prêt
+deactivate PR
+
+IP --> Utilisateur : Le résultat est affiché à l'utilisateur
+deactivate IP
+
+@enduml

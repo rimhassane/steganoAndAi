@@ -1,0 +1,94 @@
+/* Thème sombre et motifs — styles supplémentaires */
+:root{
+  --bg-1: #0b1220; /* very dark blue */
+  --bg-2: #0f1724; /* slightly lighter */
+  --card: rgba(255,255,255,0.04);
+  --muted: #9aa4b2;
+  --accent: #7c3aed; /* violet */
+  --accent-2: #f97316; /* orange */
+  --glass: rgba(255,255,255,0.03);
+}
+
+html,body{height:100%;}
+body{
+  /* NOTE: tous les textes forcés en noir selon la demande */
+  background: radial-gradient(1200px 500px at 10% 10%, rgba(124,58,237,0.10), transparent),
+              radial-gradient(900px 400px at 90% 80%, rgba(249,115,22,0.06), transparent),
+              linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  color: #0b0b0b !important; /* texte noir global */
+  -webkit-font-smoothing:antialiased;
+}
+
+.pattern-grid{
+  background-image: linear-gradient(transparent 49%, rgba(255,255,255,0.02) 50%), linear-gradient(90deg, transparent 49%, rgba(255,255,255,0.01) 50%);
+  background-size: 20px 20px, 20px 20px;
+}
+
+.file-drop {
+  border: 1px dashed rgba(255,255,255,0.06);
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+}
+.file-drop.dragging {
+  border-color: rgba(124,58,237,0.8);
+  box-shadow: 0 6px 30px rgba(124,58,237,0.08);
+  background: linear-gradient(180deg, rgba(124,58,237,0.03), rgba(124,58,237,0.01));
+}
+
+.card-dark{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.03);
+  box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+}
+
+.hero-illus{
+  opacity: 0.95;
+  mix-blend-mode: screen;
+}
+
+.thumb{
+  max-width: 240px;
+  max-height: 160px;
+  border-radius:0.5rem;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.7);
+}
+
+.modal-backdrop{
+  background: rgba(2,6,23,0.6);
+}
+
+.btn-accent{
+  background: linear-gradient(90deg,var(--accent), #4f46e5);
+  color: white;
+}
+.btn-ghost{ color: var(--muted);} 
+
+.muted { color: #0b0b0b; }
+
+/* subtle animated shimmer for headers */
+.shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+  background-size: 200% 100%;
+  animation: shine 6s linear infinite;
+}
+
+/* Amélioration de contraste pour les textes "white" (Tailwind classes utilisées) */
+.text-white,
+.text-white\/90,
+.text-white\:\/90 {
+  color: #0b0b0b !important; /* forcer texte noir même si classes text-white sont présentes */
+  text-shadow: none !important;
+}
+
+/* Utility pour forcer couleur contrastée si besoin */
+.text-contrast {
+  color: #0b0b0b !important;
+  text-shadow: none !important;
+}
+
+/* S'assurer que boutons clairs sont suffisamment visibles */
+.btn-accent, .btn-accent * { color: #0b0b0b !important; text-shadow:none !important; }
+
+@keyframes shine{ 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
+
