@@ -1,58 +1,121 @@
 {% extends 'base.html' %}
+{% from 'partials/illustrations.html' import illu_vide %}
+
+{% block titre %}Tableau de bord — SteganographIA{% endblock %}
+{% block titre_page %}Tableau de bord{% endblock %}
+
 {% block content %}
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <div class="card-dark p-6 rounded-2xl">
-      <h3 class="text-lg font-semibold mb-3">Bienvenue, <span class="text-indigo-300">{{ current_user.username }}</span></h3>
-      <p class="text-sm muted">Utilisez le menu pour signer une image ou vérifier une image déjà signée.</p>
 
-        <div class="mt-4 flex gap-3">
-          <a href="{{ url_for('sign_image') }}" class="px-4 py-2 bg-indigo-600 text-black rounded">Signer</a>
-          <a href="{{ url_for('verify_image') }}" class="px-4 py-2 bg-green-600 text-black rounded">Vérifier</a>
-          <a href="{{ url_for('contribute') }}" class="px-4 py-2 bg-white/5 text-black rounded">Gérer contribution</a>
-        </div>
+{# ------------------------------------------------------------ EN-TÊTE + STATS #}
+<section class="card anim-entree" style="margin-bottom:1.5rem;background:linear-gradient(135deg, rgba(124,92,255,.18), rgba(236,72,153,.1))">
+  <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between">
+    <div>
+      <h1 class="section-title">Bonjour, {{ current_user.username }}</h1>
+      <p class="section-sub">Voici l'état de vos images et les actions disponibles.</p>
     </div>
+    <a href="{{ url_for('sign_image') }}" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Signer une image
+    </a>
+  </div>
+</section>
 
-    <div class="card-dark p-6 rounded-2xl">
-      <h4 class="font-semibold mb-3">Images signées</h4>
-      {% if images %}
-        <ul class="space-y-3">
-        {% for img in images %}
-          <li class="border rounded p-3 flex items-center gap-4 justify-between border-[rgba(255,255,255,0.03)]">
-            <div class="flex items-center gap-4">
-              <img src="{{ url_for('uploaded_file', filename=img.filename) }}" alt="img" class="w-24 h-24 object-cover rounded" />
-              <div>
-                <div class="text-sm font-medium">{{ img.filename }}</div>
-                <div class="text-xs muted">signé le {{ img.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
-              </div>
-            </div>
-            <div class="flex gap-3 items-center">
-              <a href="{{ url_for('uploaded_file', filename=img.filename) }}" download class="px-3 py-1 bg-indigo-600 text-white rounded text-xs">Télécharger</a>
-              <button data-modal-open="modal-{{ img.id }}" class="px-3 py-1 bg-slate-100 text-slate-700 rounded text-xs">Voir détails</button>
-            </div>
-            <!-- modal -->
-            <div id="modal-{{ img.id }}" class="fixed inset-0 hidden flex items-center justify-center modal-backdrop">
-              <div class="w-11/12 md:w-1/2 bg-white rounded shadow p-6 z-20">
-                <h3 class="text-lg font-semibold">Détails - {{ img.filename }}</h3>
-                <div class="mt-3 text-sm text-slate-600">
-                  <div><strong>Signé par</strong>: {{ current_user.username }}</div>
-                  <div><strong>Horodatage</strong>: {{ img.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
-                  <div class="mt-3">
-                    <label class="block text-xs text-slate-500">Signature (base64)</label>
-                    <pre id="sig-{{ img.id }}" class="text-xs p-2 bg-slate-50 border rounded break-words">{{ img.signature }}</pre>
-                    <div class="mt-2 flex gap-2">
-                      <button data-clipboard-target="#sig-{{ img.id }}" class="px-3 py-1 bg-slate-800 text-white text-xs rounded">Copier</button>
-                      <a href="{{ url_for('uploaded_file', filename=img.filename) }}" download class="px-3 py-1 bg-indigo-600 text-white text-xs rounded">Télécharger</a>
-                      <button data-modal-close="modal-{{ img.id }}" class="px-3 py-1 bg-red-100 text-red-700 text-xs rounded">Fermer</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-        {% endfor %}
-        </ul>
+<section class="grille grille-3 anim-entree" style="margin-bottom:1.75rem">
+  <div class="card">
+    <div class="stat-label">Images signées</div>
+    <div class="stat-valeur texte-degrade">{{ images|length }}</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Partagées pour l'IA</div>
+    <div class="stat-valeur texte-degrade">{{ images|selectattr('shared_for_training')|list|length }}</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Statut du compte</div>
+    <div style="margin-top:.5rem">
+      {% if current_user.email_confirmed %}
+        <span class="badge badge-success">E-mail confirmé</span>
       {% else %}
-        <div class="text-sm text-slate-500">Aucune image signée pour le moment.</div>
+        <span class="badge badge-danger">E-mail non confirmé</span>
       {% endif %}
+      {% if current_user.is_contributor %}<span class="badge badge-accent" style="margin-left:.35rem">Contributeur</span>{% endif %}
     </div>
   </div>
+</section>
+
+{# --------------------------------------------------------- ACTIONS RAPIDES #}
+<section style="margin-bottom:1.75rem">
+  <h2 class="section-title" style="font-size:1.1rem;margin-bottom:.9rem">Actions rapides</h2>
+  <div class="grille grille-3">
+    <a href="{{ url_for('verify_image') }}" class="card card-hover" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:.9rem">
+      <span class="section-icon vert" style="width:44px;height:44px">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M8 11l2 2 4-4"/><path d="M16.5 16.5L21 21"/></svg>
+      </span>
+      <span><strong style="display:block;font-size:.92rem">Vérifier</strong><small class="card-sub">Contrôler une signature</small></span>
+    </a>
+    <a href="{{ url_for('hide_message_route') }}" class="card card-hover" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:.9rem">
+      <span class="section-icon" style="width:44px;height:44px">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+      </span>
+      <span><strong style="display:block;font-size:.92rem">Cacher</strong><small class="card-sub">Message dans une image</small></span>
+    </a>
+    <a href="{{ url_for('detect_ai') }}" class="card card-hover" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:.9rem">
+      <span class="section-icon ambre" style="width:44px;height:44px">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 3v4M15 3v4M9 13h.01M15 13h.01M9.5 17h5"/></svg>
+      </span>
+      <span><strong style="display:block;font-size:.92rem">Détecter IA</strong><small class="card-sub">Analyser une image</small></span>
+    </a>
+  </div>
+</section>
+
+{# ------------------------------------------------------------ MES IMAGES #}
+<section class="card anim-entree">
+  <div class="section-head" style="margin-bottom:1.1rem">
+    <div class="section-icon">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 3 3 4-4 4 4"/></svg>
+    </div>
+    <div>
+      <h2 class="section-title">Mes images signées</h2>
+      <p class="section-sub">Toutes les images que vous avez signées, avec leur horodatage.</p>
+    </div>
+  </div>
+
+  {% if images %}
+    <div class="grille grille-3">
+      {% for img in images %}
+        <article class="card card-hover" style="background:rgba(255,255,255,.03);padding:1rem">
+          <img src="{{ url_for('uploaded_file', filename=img.filename) }}" alt="{{ img.filename }}"
+               style="width:100%;height:150px;object-fit:cover;border-radius:var(--r-sm);margin-bottom:.8rem" />
+          <div style="font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ img.filename }}</div>
+          <div style="font-size:.74rem;color:var(--text-dim);margin:.25rem 0 .8rem">{{ img.timestamp.strftime('%d/%m/%Y à %H:%M') }}</div>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <a href="{{ url_for('uploaded_file', filename=img.filename) }}" download class="btn btn-primary btn-sm">Télécharger</a>
+            <button type="button" class="btn btn-ghost btn-sm" data-modale-ouvrir="modale-{{ img.id }}">Détails</button>
+          </div>
+        </article>
+
+        {# modale de détails : masquée par défaut via l'attribut hidden, ouverte par app.js #}
+        <div class="modale-fond" id="modale-{{ img.id }}" hidden>
+          <div class="modale">
+            <h3 class="section-title" style="font-size:1.1rem">{{ img.filename }}</h3>
+            <p class="section-sub" style="margin-bottom:1rem">Signée le {{ img.timestamp.strftime('%d/%m/%Y à %H:%M:%S') }} par {{ current_user.username }}.</p>
+            <label class="form-label">Signature (base64)</label>
+            <div class="code-block" id="sig-{{ img.id }}">{{ img.signature }}</div>
+            <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
+              <button type="button" class="btn btn-ghost btn-sm" data-copier="#sig-{{ img.id }}">Copier</button>
+              <a href="{{ url_for('uploaded_file', filename=img.filename) }}" download class="btn btn-primary btn-sm">Télécharger</a>
+              <button type="button" class="btn btn-ghost btn-sm" data-modale-fermer="modale-{{ img.id }}" style="margin-left:auto">Fermer</button>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="etat-vide">
+      {{ illu_vide() }}
+      <p>Aucune image signée pour le moment.</p>
+      <a href="{{ url_for('sign_image') }}" class="btn btn-primary" style="margin-top:1rem">Signer ma première image</a>
+    </div>
+  {% endif %}
+</section>
+
 {% endblock %}

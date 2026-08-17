@@ -1,0 +1,281 @@
+{# =============================================================================
+   illustrations.html — bibliothèque d'illustrations SVG réutilisables.
+   Tout est en SVG inline (aucune image externe, aucun CDN) : les illustrations
+   restent nettes à toute taille et suivent la palette du thème.
+   Usage : {% from 'partials/illustrations.html' import illu_hero %} puis {{ illu_hero() }}
+   ============================================================================= #}
+
+{# --- dégradés partagés : déclarés une seule fois, réutilisés par toutes les illustrations --- #}
+{% macro defs_degrades() %}
+  <defs>
+    <linearGradient id="gradViolet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7c5cff"/><stop offset="55%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="gradVert" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="gradAmbre" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="gradCyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="gradEcran" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a1f5e"/><stop offset="100%" stop-color="#150e33"/>
+    </linearGradient>
+  </defs>
+{% endmacro %}
+
+{# --- petites étoiles scintillantes : rappellent l'ambiance "cosmique" de la maquette --- #}
+{% macro etoiles() %}
+  <g fill="#fff">
+    <circle cx="40" cy="60" r="1.6" opacity=".7"/>
+    <circle cx="360" cy="40" r="2" opacity=".55"/>
+    <circle cx="410" cy="150" r="1.4" opacity=".6"/>
+    <circle cx="70" cy="240" r="1.8" opacity=".45"/>
+    <circle cx="330" cy="280" r="1.5" opacity=".5"/>
+    <circle cx="150" cy="30" r="1.3" opacity=".4"/>
+  </g>
+{% endmacro %}
+
+
+{# =============================================================================
+   HERO — scène principale de la page d'accueil :
+   une image protégée par un bouclier, dont les données se cachent dans les pixels.
+   ============================================================================= #}
+{% macro illu_hero() %}
+<svg viewBox="0 0 460 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration : image protégée par signature numérique">
+  {{ defs_degrades() }}
+  {{ etoiles() }}
+
+  <ellipse cx="230" cy="300" rx="150" ry="26" fill="url(#gradViolet)" opacity=".18"/>
+
+  {# cadre photo principal, légèrement incliné pour donner du relief #}
+  <g transform="rotate(-5 200 165)">
+    <rect x="70" y="80" width="230" height="170" rx="18" fill="url(#gradEcran)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+    {# "photo" stylisée à l'intérieur : montagnes + soleil #}
+    <path d="M82 218l52-56 40 42 30-30 64 60H82z" fill="url(#gradViolet)" opacity=".55"/>
+    <circle cx="245" cy="126" r="17" fill="#fbbf24" opacity=".85"/>
+    {# grille de pixels agrandis : matérialise les LSB porteurs du message #}
+    <g opacity=".9">
+      <rect x="88" y="94" width="13" height="13" rx="3" fill="#ec4899" opacity=".8"/>
+      <rect x="105" y="94" width="13" height="13" rx="3" fill="#7c5cff" opacity=".6"/>
+      <rect x="88" y="111" width="13" height="13" rx="3" fill="#22d3ee" opacity=".55"/>
+      <rect x="105" y="111" width="13" height="13" rx="3" fill="#a855f7" opacity=".75"/>
+    </g>
+  </g>
+
+  {# bouclier de signature, en avant-plan #}
+  <g transform="translate(288 176)">
+    <path d="M46 4l38 15v34c0 26-17 43-38 51-21-8-38-25-38-51V19L46 4z" fill="url(#gradViolet)" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+    <path d="M32 52l10 10 20-22" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  {# bits qui s'envolent : le message caché extrait de l'image #}
+  <g font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#c4b5fd">
+    <text x="42" y="52" opacity=".85">1011</text>
+    <text x="330" y="88" opacity=".6">0110</text>
+    <text x="24" y="150" opacity=".45">1001</text>
+  </g>
+</svg>
+{% endmacro %}
+
+
+{# =============================================================================
+   AUTHENTIFICATION — illustration des pages login / register
+   ============================================================================= #}
+{% macro illu_auth() %}
+<svg viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration : accès sécurisé par clé">
+  {{ defs_degrades() }}
+  {{ etoiles() }}
+
+  <ellipse cx="200" cy="300" rx="130" ry="24" fill="url(#gradViolet)" opacity=".18"/>
+
+  {# grand cadenas central #}
+  <g transform="translate(128 96)">
+    <path d="M22 54V38a30 30 0 0160 0v16" stroke="url(#gradViolet)" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <rect x="0" y="54" width="104" height="86" rx="20" fill="url(#gradViolet)"/>
+    <circle cx="52" cy="90" r="11" fill="#150e33"/>
+    <rect x="47" y="96" width="10" height="24" rx="5" fill="#150e33"/>
+  </g>
+
+  {# paire de clés RSA symbolisée : deux clés reliées #}
+  <g transform="translate(36 210)" opacity=".95">
+    <circle cx="14" cy="14" r="13" fill="none" stroke="url(#gradCyan)" stroke-width="5"/>
+    <path d="M26 14h34M52 14v9M60 14v12" stroke="url(#gradCyan)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(272 214)" opacity=".95">
+    <circle cx="14" cy="14" r="13" fill="none" stroke="url(#gradAmbre)" stroke-width="5"/>
+    <path d="M26 14h34M52 14v9M60 14v12" stroke="url(#gradAmbre)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>
+{% endmacro %}
+
+
+{# =============================================================================
+   SIGNER — plume/stylet qui appose une signature sur une image
+   ============================================================================= #}
+{% macro illu_signer() %}
+<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration : signature d'une image">
+  {{ defs_degrades() }}
+  <rect x="42" y="40" width="200" height="150" rx="16" fill="url(#gradEcran)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+  <path d="M54 168l44-46 34 34 26-26 52 46H54z" fill="url(#gradViolet)" opacity=".5"/>
+  <circle cx="196" cy="80" r="14" fill="#fbbf24" opacity=".8"/>
+  {# trait de signature manuscrite #}
+  <path d="M74 146c22-26 34 14 54-6s28 10 48-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".9"/>
+  {# stylet #}
+  <g transform="rotate(38 236 150)">
+    <rect x="228" y="112" width="16" height="74" rx="6" fill="url(#gradViolet)"/>
+    <path d="M228 186l8 18 8-18z" fill="#fff"/>
+  </g>
+</svg>
+{% endmacro %}
+
+
+{# =============================================================================
+   VÉRIFIER — loupe qui valide une signature (coche verte)
+   ============================================================================= #}
+{% macro illu_verifier() %}
+<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration : vérification d'une signature">
+  {{ defs_degrades() }}
+  <rect x="34" y="38" width="190" height="146" rx="16" fill="url(#gradEcran)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+  <path d="M46 162l42-44 32 32 24-24 50 44H46z" fill="url(#gradVert)" opacity=".4"/>
+  {# loupe posée sur l'image, avec une coche de validation dans la lentille #}
+  <g transform="translate(150 92)">
+    <circle cx="52" cy="52" r="46" fill="rgba(16,185,129,.12)" stroke="url(#gradVert)" stroke-width="7"/>
+    <path d="M34 54l14 14 26-30" stroke="#34d399" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M86 88l22 22" stroke="url(#gradVert)" stroke-width="11" stroke-linecap="round"/>
+  </g>
+</svg>
+{% endmacro %}
+
+
+{# =============================================================================
+   DÉTECTER IA — réseau de neurones analysant une image
+   ============================================================================= #}
+{% macro illu_detecter_ia() %}
+<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration : détection d'image générée par IA">
+  {{ defs_degrades() }}
+  <rect x="26" y="52" width="120" height="120" rx="14" fill="url(#gradEcran)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+  <path d="M36 158l30-32 22 22 18-18 32 28H36z" fill="url(#gradAmbre)" opacity=".45"/>
+  {# connexions du réseau #}
+  <g stroke="url(#gradAmbre)" stroke-width="1.8" opacity=".55">
+    <path d="M160 112h38M160 112l38-44M160 112l38 44M212 68h34M212 112h34M212 156h34M250 68l30 44M250 112h30M250 156l30-44"/>
+  </g>
+  {# neurones : couche d'entrée, cachée, sortie #}
+  <circle cx="156" cy="112" r="11" fill="url(#gradAmbre)"/>
+  <g fill="#150e33" stroke="url(#gradAmbre)" stroke-width="3">
+    <circle cx="208" cy="68" r="9"/><circle cx="208" cy="112" r="9"/><circle cx="208" cy="156" r="9"/>
+    <circle cx="250" cy="68" r="9"/><circle cx="250" cy="112" r="9"/><circle cx="250" cy="156" r="9"/>
+  </g>
+  <circle cx="286" cy="112" r="13" fill="url(#gradAmbre)"/>
+</svg>
+{% endmacro %}
+
+
+{# =============================================================================
+   CACHER UN MESSAGE — texte qui se dissout en pixels dans l'image
+   ============================================================================= #}
+{% macro illu_cacher() %}
+<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration : message caché dans une image">
+  {{ defs_degrades() }}
+  {# bulle de message à gauche #}
+  <g transform="translate(20 54)">
+    <rect x="0" y="0" width="104" height="72" rx="14" fill="url(#gradViolet)" opacity=".9"/>
+    <path d="M22 72l4 18 18-18z" fill="url(#gradViolet)" opacity=".9"/>
+    <g fill="#fff" opacity=".92">
+      <rect x="18" y="22" width="68" height="7" rx="3.5"/>
+      <rect x="18" y="38" width="48" height="7" rx="3.5"/>
+    </g>
+  </g>
+  {# flèche de transformation #}
+  <path d="M136 96h34" stroke="#c4b5fd" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7 6"/>
+  <path d="M166 88l12 8-12 8z" fill="#c4b5fd"/>
+  {# image cible, avec pixels porteurs mis en évidence #}
+  <rect x="188" y="46" width="112" height="128" rx="14" fill="url(#gradEcran)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+  <path d="M196 164l26-30 20 20 16-16 34 26H196z" fill="url(#gradViolet)" opacity=".45"/>
+  <g>
+    <rect x="198" y="56" width="12" height="12" rx="3" fill="#ec4899"/>
+    <rect x="214" y="56" width="12" height="12" rx="3" fill="#7c5cff" opacity=".7"/>
+    <rect x="230" y="56" width="12" height="12" rx="3" fill="#22d3ee" opacity=".55"/>
+    <rect x="198" y="72" width="12" height="12" rx="3" fill="#a855f7" opacity=".6"/>
+  </g>
+</svg>
+{% endmacro %}
+
+
+{# =============================================================================
+   RÉVÉLER UN MESSAGE — pixels qui se recomposent en texte
+   ============================================================================= #}
+{% macro illu_reveler() %}
+<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration : extraction d'un message caché">
+  {{ defs_degrades() }}
+  <rect x="20" y="46" width="112" height="128" rx="14" fill="url(#gradEcran)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+  <path d="M28 164l26-30 20 20 16-16 34 26H28z" fill="url(#gradVert)" opacity=".38"/>
+  <g>
+    <rect x="30" y="56" width="12" height="12" rx="3" fill="#34d399"/>
+    <rect x="46" y="56" width="12" height="12" rx="3" fill="#22d3ee" opacity=".7"/>
+    <rect x="30" y="72" width="12" height="12" rx="3" fill="#10b981" opacity=".6"/>
+  </g>
+  <path d="M146 96h34" stroke="#6ee7b7" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7 6"/>
+  <path d="M176 88l12 8-12 8z" fill="#6ee7b7"/>
+  {# message reconstitué à droite, avec coche de succès #}
+  <g transform="translate(196 54)">
+    <rect x="0" y="0" width="104" height="76" rx="14" fill="url(#gradVert)" opacity=".9"/>
+    <g fill="#04231a" opacity=".85">
+      <rect x="16" y="22" width="70" height="7" rx="3.5"/>
+      <rect x="16" y="38" width="52" height="7" rx="3.5"/>
+    </g>
+    <circle cx="86" cy="88" r="19" fill="#34d399"/>
+    <path d="M78 88l6 6 12-13" stroke="#04231a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
+{% endmacro %}
+
+
+{# =============================================================================
+   COMPARER — histogramme du compromis capacité / robustesse
+   ============================================================================= #}
+{% macro illu_comparer() %}
+<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration : comparaison capacité et robustesse">
+  {{ defs_degrades() }}
+  <line x1="44" y1="196" x2="288" y2="196" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
+  <line x1="44" y1="40" x2="44" y2="196" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
+
+  {# paires de barres : capacité qui baisse, robustesse qui monte quand N augmente #}
+  <g>
+    <rect x="72" y="66" width="26" height="130" rx="7" fill="url(#gradCyan)" opacity=".85"/>
+    <rect x="104" y="140" width="26" height="56" rx="7" fill="url(#gradViolet)" opacity=".85"/>
+    <text x="94" y="216" fill="#a9a3c9" font-size="13" text-anchor="middle" font-family="system-ui">N=1</text>
+
+    <rect x="152" y="104" width="26" height="92" rx="7" fill="url(#gradCyan)" opacity=".85"/>
+    <rect x="184" y="112" width="26" height="84" rx="7" fill="url(#gradViolet)" opacity=".85"/>
+    <text x="174" y="216" fill="#a9a3c9" font-size="13" text-anchor="middle" font-family="system-ui">N=2</text>
+
+    <rect x="232" y="140" width="26" height="56" rx="7" fill="url(#gradCyan)" opacity=".85"/>
+    <rect x="264" y="62" width="26" height="134" rx="7" fill="url(#gradViolet)" opacity=".85"/>
+    <text x="254" y="216" fill="#a9a3c9" font-size="13" text-anchor="middle" font-family="system-ui">N=3</text>
+  </g>
+
+  {# légende #}
+  <g font-size="12" font-family="system-ui">
+    <rect x="72" y="26" width="11" height="11" rx="3" fill="url(#gradCyan)"/>
+    <text x="89" y="36" fill="#a9a3c9">Capacité</text>
+    <rect x="164" y="26" width="11" height="11" rx="3" fill="url(#gradViolet)"/>
+    <text x="181" y="36" fill="#a9a3c9">Robustesse</text>
+  </g>
+</svg>
+{% endmacro %}
+
+
+{# =============================================================================
+   ÉTAT VIDE — utilisé quand une liste ne contient encore aucun élément
+   ============================================================================= #}
+{% macro illu_vide() %}
+<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aucun élément">
+  {{ defs_degrades() }}
+  <rect x="40" y="30" width="120" height="88" rx="14" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5" stroke-dasharray="9 7"/>
+  <path d="M52 106l28-30 22 22 16-16 30 24H52z" fill="url(#gradViolet)" opacity=".28"/>
+  <circle cx="130" cy="58" r="10" fill="url(#gradViolet)" opacity=".38"/>
+</svg>
+{% endmacro %}

@@ -1,40 +1,69 @@
-{% extends 'base.html' %}
+{% extends 'base_auth.html' %}
+{% from 'partials/illustrations.html' import illu_auth %}
+
+{% block titre %}Inscription — SteganographIA{% endblock %}
+
+{% block visuel %}
+  <span class="badge badge-accent" style="align-self:flex-start">Clés générées automatiquement</span>
+  <h2 class="section-title" style="font-size:1.9rem;margin-top:1rem">Créez votre identité numérique</h2>
+  <p class="section-sub">
+    Une paire de clés RSA est générée à l'inscription : la clé publique sert à vérifier vos images,
+    la clé privée est chiffrée avec votre mot de passe et ne quitte jamais le serveur en clair.
+  </p>
+  {{ illu_auth() }}
+{% endblock %}
+
 {% block content %}
-  <div class="max-w-md mx-auto card-dark p-6 rounded-2xl">
-    <h2 class="text-xl font-semibold mb-4">Créer un compte</h2>
-    <form method="post">
-      {{ form.hidden_tag() }}
-      <div class="mb-3">
-        {{ form.username.label }}
-        {{ form.username(class_='w-full border p-2 rounded bg-transparent border-white/5') }}
+  <h1 class="section-title">Créer un compte</h1>
+  <p class="section-sub" style="margin-bottom:1.75rem">Quelques informations et votre paire de clés est prête.</p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="champ">
+      {{ form.username.label }}
+      {{ form.username(placeholder="Ex : alice_dupont") }}
+      {% for erreur in form.username.errors %}<div class="alerte alerte-danger" style="margin-top:.5rem">{{ erreur }}</div>{% endfor %}
+    </div>
+
+    <div class="champ">
+      {{ form.email.label }}
+      {{ form.email(placeholder="vous@exemple.com") }}
+      {% for erreur in form.email.errors %}<div class="alerte alerte-danger" style="margin-top:.5rem">{{ erreur }}</div>{% endfor %}
+    </div>
+
+    <div class="champ">
+      {{ form.password.label }}
+      {{ form.password(placeholder="Au moins 6 caractères") }}
+      {# jauge de force : remplie en direct par app.js pendant la saisie #}
+      <div style="height:5px;background:rgba(255,255,255,.08);border-radius:999px;margin-top:.55rem;overflow:hidden">
+        <div id="force-jauge" style="height:100%;width:0;border-radius:999px;transition:width .25s,background .25s"></div>
       </div>
-      <div class="mb-3">
-        {{ form.email.label }}
-        {{ form.email(class_='w-full border p-2 rounded bg-transparent border-white/5') }}
-      </div>
-      <div class="mb-3">
-        {{ form.password.label }}
-        <div class="relative">
-          {{ form.password(class_='w-full border p-2 rounded bg-transparent border-white/5', id='password') }}
-          <button type="button" class="absolute right-2 top-2 text-sm btn-ghost" data-toggle="toggle-password" data-target="#password">Afficher</button>
-        </div>
-        <div id="password-strength" class="text-xs muted mt-2">Force du mot de passe : <span id="password-strength-val">—</span></div>
-      </div>
-      <div class="mb-3">
-        {{ form.confirm.label }}
-        {{ form.confirm(class_='w-full border p-2 rounded bg-transparent border-white/5') }}
-      </div>
-      <div class="mb-3">
-        {{ form.organization.label }}
-        {{ form.organization(class_='w-full border p-2 rounded bg-transparent border-white/5') }}
-      </div>
-      <div class="mb-4">
-        <label class="inline-flex items-center">
-          {{ form.contribute() }}
-          <span class="ml-2 text-sm muted">{{ form.contribute.label.text }}</span>
-        </label>
-      </div>
-      <div class="text-right">{{ form.submit(class_='px-4 py-2 btn-accent rounded') }}</div>
-    </form>
-  </div>
+      <div id="force-texte" style="font-size:.75rem;margin-top:.35rem;min-height:1em"></div>
+      {% for erreur in form.password.errors %}<div class="alerte alerte-danger" style="margin-top:.5rem">{{ erreur }}</div>{% endfor %}
+    </div>
+
+    <div class="champ">
+      {{ form.confirm.label }}
+      {{ form.confirm(placeholder="Retapez votre mot de passe") }}
+      {% for erreur in form.confirm.errors %}<div class="alerte alerte-danger" style="margin-top:.5rem">{{ erreur }}</div>{% endfor %}
+    </div>
+
+    <div class="champ">
+      {{ form.organization.label }}
+      {{ form.organization(placeholder="Université, entreprise… (facultatif)") }}
+    </div>
+
+    <div class="champ-checkbox">
+      {{ form.contribute() }}
+      {{ form.contribute.label }}
+    </div>
+
+    {{ form.submit(class_='btn btn-primary btn-block') }}
+  </form>
+
+  <p class="section-sub" style="text-align:center;margin-top:1.5rem">
+    Vous avez déjà un compte ?
+    <a href="{{ url_for('login') }}" style="color:#c4b5fd;font-weight:600;text-decoration:none">Se connecter</a>
+  </p>
 {% endblock %}

@@ -1,0 +1,71 @@
+{# =============================================================================
+   base_auth.html — mise en page des pages de connexion / inscription.
+   Deux volets : présentation illustrée à gauche, formulaire à droite.
+   Pas de sidebar ici : l'utilisateur n'est pas encore connecté, il n'a rien à naviguer.
+   ============================================================================= #}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{% block titre %}SteganographIA{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+  <style>
+    /* mise en page spécifique à l'authentification, inutile ailleurs : gardée locale */
+    .auth-shell { display: grid; grid-template-columns: 1fr 1fr; min-height: 100dvh; }
+    .auth-visuel {
+      padding: 3rem 2.5rem;
+      display: flex; flex-direction: column; justify-content: center;
+      background: linear-gradient(150deg, rgba(124,92,255,.22), rgba(236,72,153,.14));
+      border-right: 1px solid var(--border);
+    }
+    .auth-visuel svg { width: 100%; max-width: 380px; height: auto; margin: 1.5rem auto 0; }
+    .auth-form-col { padding: 3rem 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+    .auth-form-inner { width: 100%; max-width: 400px; margin: 0 auto; }
+    .auth-retour { display: inline-flex; align-items: center; gap: .4rem; color: var(--text-muted); text-decoration: none; font-size: .85rem; margin-bottom: 1.5rem; }
+    .auth-retour:hover { color: var(--text); }
+    .auth-retour svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+    /* le volet illustré disparaît sous 900px : sur mobile seul le formulaire compte */
+    @media (max-width: 899px) {
+      .auth-shell { grid-template-columns: 1fr; }
+      .auth-visuel { display: none; }
+      .auth-form-col { padding: 2rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="auth-shell">
+
+    <div class="auth-visuel">
+      {% block visuel %}{% endblock %}
+    </div>
+
+    <div class="auth-form-col">
+      <div class="auth-form-inner anim-entree">
+        <a href="{{ url_for('index') }}" class="auth-retour">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          Retour à l'accueil
+        </a>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="alerte alerte-{{ category if category in ['success','danger','warning','info'] else 'info' }}">
+                <span>{{ msg }}</span>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

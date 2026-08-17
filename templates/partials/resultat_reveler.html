@@ -1,0 +1,18 @@
+{# Résultat de « Révéler un message » : succès (message extrait) ou échec (clé absente/incorrecte,
+   image sans message caché…). Rendu dans la page complète ou renvoyé seul en réponse AJAX. #}
+{% if resultat.ok %}
+  <div class="alerte alerte-success">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    <span style="font-weight:600">Message révélé avec succès</span>
+  </div>
+  <div class="code-block" id="message-revele" style="max-height:none;font-size:.9rem">{{ resultat.message }}</div>
+  <button type="button" class="btn btn-ghost btn-sm" data-copier="#message-revele" style="margin-top:.7rem">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+    Copier le message
+  </button>
+{% else %}
+  <div class="alerte alerte-danger">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+    <span>{{ resultat.message }}</span>
+  </div>
+{% endif %}

@@ -7,6 +7,15 @@ instance/
 *.db
 *.sqlite3
 
-# Modèle CNN (fichier volumineux, ~75MB) — à distribuer hors Git (LFS, stockage externe, etc.)
-ai_model/*.keras
-ai_model/*.h5
+# Modèles CNN (fichiers volumineux, ~78 Mo) — à distribuer hors Git (LFS, stockage externe…).
+# Motif élargi : l'ancien motif ai_model/*.keras ne couvrait pas ai_detector.keras, livré à la RACINE.
+# Attention : ai_detector.keras est DÉJÀ suivi par Git, et .gitignore n'a aucun effet sur un fichier
+# déjà tracké — cette règle empêche seulement l'ajout de NOUVEAUX modèles. Pour sortir l'existant du
+# suivi : `git rm --cached ai_detector.keras` (décision à prendre avec l'équipe, cela le retire du dépôt).
+*.keras
+*.h5
+
+# Images produites par l'application à l'exécution (signées / encodées) : artefacts, pas du code.
+static/uploads/*
+# ... mais on conserve .gitkeep, qui sert justement à garder le dossier vide dans le dépôt.
+!static/uploads/.gitkeep

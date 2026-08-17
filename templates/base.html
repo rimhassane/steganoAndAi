@@ -1,62 +1,140 @@
+{# =============================================================================
+   base.html — coque applicative : sidebar + topbar + contenu.
+   Utilisé par toutes les pages "connectées" et la page d'accueil.
+   Les pages d'authentification utilisent base_auth.html (mise en page en 2 volets).
+   ============================================================================= #}
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SteganographIA - Authentification d'images</title>
-    <!-- Tailwind via CDN pour prototype -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-  </head>
-  <body class="min-h-screen text-slate-100 pattern-grid">
-    <!-- decorative background SVG patterns for visual depth -->
-    <div class="absolute inset-0 pointer-events-none -z-10 opacity-60">
-      <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1440 800" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g1" x1="0" x2="1">
-            <stop offset="0" stop-color="#7c3aed" stop-opacity="0.35"/>
-            <stop offset="1" stop-color="#f97316" stop-opacity="0.18"/>
-          </linearGradient>
-        </defs>
-        <rect width="1440" height="800" fill="url(#g1)"></rect>
-        <g fill="none" stroke="rgba(255,255,255,0.02)" stroke-width="1">
-          <path d="M0 200 C 300 100, 700 300, 1440 120" />
-          <path d="M0 400 C 400 150, 900 580, 1440 420" />
-        </g>
-      </svg>
-    </div>
-    <nav class="bg-transparent py-6">
-      <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-        <a href="/" class="flex items-center gap-3 text-xl font-semibold text-indigo-700">
-          <!-- simple SVG logo -->
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="6" fill="#4f46e5"/><path d="M7 12.5h10" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
-          SteganographIA
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{% block titre %}SteganographIA{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  {# ---------------------------------------------------------------- SIDEBAR #}
+  <aside class="sidebar" id="sidebar">
+    <a href="{{ url_for('index') }}" class="sidebar-logo">
+      <span class="sidebar-logo-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>
+        </svg>
+      </span>
+      <span class="sidebar-logo-text">SteganographIA<small>Authenticité des images</small></span>
+    </a>
+
+    <nav class="sidebar-nav">
+      {# "actif" compare l'endpoint courant : la page en cours est mise en évidence #}
+      <div class="nav-group-title">Général</div>
+      <a href="{{ url_for('index') }}" class="nav-link {{ 'actif' if request.endpoint == 'index' }}">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        Accueil
+      </a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'actif' if request.endpoint == 'dashboard' }}">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          Tableau de bord
+        </a>
+      {% endif %}
+
+      {% if current_user.is_authenticated %}
+        <div class="nav-group-title">Authenticité</div>
+        <a href="{{ url_for('sign_image') }}" class="nav-link {{ 'actif' if request.endpoint == 'sign_image' }}">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+          Signer une image
+        </a>
+        <a href="{{ url_for('verify_image') }}" class="nav-link {{ 'actif' if request.endpoint == 'verify_image' }}">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M8 11l2 2 4-4"/><path d="M16.5 16.5L21 21"/></svg>
+          Vérifier une image
+        </a>
+        <a href="{{ url_for('detect_ai') }}" class="nav-link {{ 'actif' if request.endpoint == 'detect_ai' }}">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 3v4M15 3v4M9 13h.01M15 13h.01M9.5 17h5"/></svg>
+          Détecter IA
         </a>
 
-        <div class="flex items-center gap-4">
-          <a href="{{ url_for('index') }}" class="text-sm text-slate-600 hover:text-slate-900">Accueil</a>
-          <a href="{{ url_for('sign_image') }}" class="text-sm text-slate-600 hover:text-indigo-600">Signer</a>
-          <a href="{{ url_for('verify_image') }}" class="text-sm text-slate-600 hover:text-green-600">Vérifier</a>
-          <a href="{{ url_for('detect_ai') }}" class="text-sm text-slate-600 hover:text-orange-500">Détecter IA</a>
+        <div class="nav-group-title">Message caché</div>
+        <a href="{{ url_for('hide_message_route') }}" class="nav-link {{ 'actif' if request.endpoint == 'hide_message_route' }}">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+          Cacher un message
+        </a>
+        <a href="{{ url_for('reveal_message_route') }}" class="nav-link {{ 'actif' if request.endpoint == 'reveal_message_route' }}">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/></svg>
+          Révéler un message
+        </a>
+        <a href="{{ url_for('compare_redondance_route') }}" class="nav-link {{ 'actif' if request.endpoint == 'compare_redondance_route' }}">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+          Comparer la redondance
+        </a>
 
-          {% if current_user.is_authenticated %}
-            <a href="{{ url_for('dashboard') }}" class="px-3 py-1 bg-white/5 text-contrast rounded text-sm border border-white/5 backdrop-blur">{{ current_user.username }}</a>
-            <a href="{{ url_for('logout') }}" class="text-sm text-red-500">Se déconnecter</a>
-          {% else %}
-            <a href="{{ url_for('login') }}" class="px-3 py-1 bg-indigo-600 text-white rounded text-sm">Connexion</a>
-            <a href="{{ url_for('register') }}" class="px-3 py-1 ml-2 border border-white/10 rounded text-sm text-slate-700 bg-white/5">S'inscrire</a>
-          {% endif %}
-        </div>
-      </div>
+        <div class="nav-group-title">Compte</div>
+        <a href="{{ url_for('contribute') }}" class="nav-link {{ 'actif' if request.endpoint == 'contribute' }}">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-3-3.87"/><path d="M4 21v-2a4 4 0 013-3.87"/><circle cx="12" cy="7" r="4"/></svg>
+          Contribution
+        </a>
+      {% endif %}
     </nav>
 
-    <main class="container mx-auto px-4 py-12">
+    <div class="sidebar-footer">
+      {% if current_user.is_authenticated %}
+        <div class="user-chip">
+          {# initiale de l'utilisateur en guise d'avatar : pas d'upload de photo à gérer #}
+          <span class="user-avatar">{{ current_user.username[0]|upper }}</span>
+          <span style="min-width:0">
+            <span class="user-name" style="display:block">{{ current_user.username }}</span>
+            <span class="user-role">Compte vérifié</span>
+          </span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm btn-block">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+          Se déconnecter
+        </a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm btn-block" style="margin-bottom:.5rem">Connexion</a>
+        <a href="{{ url_for('register') }}" class="btn btn-ghost btn-sm btn-block">Créer un compte</a>
+      {% endif %}
+    </div>
+  </aside>
+
+  {# voile sombre affiché derrière le tiroir sur mobile : un clic dessus referme la sidebar #}
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  {# --------------------------------------------------------- COLONNE PRINCIPALE #}
+  <div class="main-col">
+    <header class="topbar">
+      <button type="button" class="burger" id="burger" aria-label="Ouvrir le menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="topbar-title">{% block titre_page %}{% endblock %}</div>
+      <div class="topbar-actions">
+        {% if current_user.is_authenticated %}
+          <span class="badge badge-accent">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Connecté
+          </span>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Commencer</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="page-content">
+      {# messages flash : la catégorie Flask est mappée sur la classe d'alerte correspondante #}
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-          <div class="space-y-2 mb-6">
-          {% for category, msg in messages %}
-            <div class="p-3 rounded shadow text-sm bg-white border {{ 'border-green-200 text-green-800' if category=='success' else 'border-red-200 text-red-800' if category=='danger' else 'border-yellow-200 text-yellow-800' }}">{{ msg }}</div>
-          {% endfor %}
+          <div style="margin-bottom:1.25rem">
+            {% for category, msg in messages %}
+              <div class="alerte alerte-{{ category if category in ['success','danger','warning','info'] else 'info' }} anim-entree">
+                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                  {% if category == 'success' %}<path d="M20 6L9 17l-5-5"/>
+                  {% elif category == 'danger' %}<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>
+                  {% else %}<circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/>{% endif %}
+                </svg>
+                <span>{{ msg }}</span>
+              </div>
+            {% endfor %}
           </div>
         {% endif %}
       {% endwith %}
@@ -64,8 +142,11 @@
       {% block content %}{% endblock %}
     </main>
 
-    <footer class="mt-12 text-center text-sm text-slate-400 pb-8 opacity-90">© 2025 — Projet pédagogique — SteganographIA — Prototype</footer>
-    <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-  </body>
+    <footer class="app-footer">© 2025 — SteganographIA — Projet pédagogique MBDS</footer>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
 </html>

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% from 'partials/illustrations.html' import illu_comparer %}
+{% from 'partials/champs.html' import zone_fichier %}
+
+{% block titre %}Comparer la redondance — SteganographIA{% endblock %}
+{% block titre_page %}Comparer les niveaux de redondance{% endblock %}
+
+{% block content %}
+<div class="contenu-moyen anim-entree">
+
+  <div class="card" style="margin-bottom:1.25rem;background:linear-gradient(135deg, rgba(14,165,233,.16), rgba(124,92,255,.1))">
+    <div class="grille grille-2" style="align-items:center">
+      <div>
+        <span class="badge" style="background:rgba(34,211,238,.15);border-color:rgba(34,211,238,.4);color:#67e8f9">Capacité vs robustesse</span>
+        <h1 class="section-title" style="margin-top:.8rem">Quel facteur N choisir ?</h1>
+        <p class="section-sub">
+          Le même message est encodé avec N = 1, 2 et 3, puis l'image est volontairement abîmée.
+          On mesure ce qui survit à chaque fois.
+        </p>
+      </div>
+      <div>{{ illu_comparer() }}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    {# résultats et erreurs s'affichent sous le formulaire (voir #resultat-comparer plus bas),
+       qui reste en place pour relancer une comparaison avec d'autres facteurs #}
+    <form method="post" enctype="multipart/form-data" novalidate
+          data-ajax data-message="#resultat-comparer">
+      {{ form.hidden_tag() }}
+
+      <label class="form-label">{{ form.file.label.text }}</label>
+      {{ zone_fichier(form.file, "PNG recommandé — l'image sert de support au test") }}
+
+      <div class="champ">
+        {{ form.message.label }}
+        {{ form.message(placeholder="Le message qui servira au test…", rows=3) }}
+        {% for erreur in form.message.errors %}<div class="alerte alerte-danger" style="margin-top:.5rem">{{ erreur }}</div>{% endfor %}
+      </div>
+
+      <div class="champ">
+        {{ form.facteurs.label }}
+        {{ form.facteurs(placeholder="Ex : 1, 3, 5") }}
+        <div class="hint" style="font-size:.76rem;color:var(--text-dim);margin-top:.4rem">
+          Séparez les facteurs par des virgules — n'importe quelles valeurs entre 1 et 255,
+          8 au maximum par comparaison.
+        </div>
+        {# raccourcis : remplissent le champ d'un clic, sans empêcher la saisie libre #}
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem">
+          <button type="button" class="btn btn-ghost btn-sm" data-facteurs="1, 2, 3">1, 2, 3</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-facteurs="1, 3, 5">1, 3, 5</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-facteurs="1, 5, 9">1, 5, 9</button>
+        </div>
+        {% for erreur in form.facteurs.errors %}<div class="alerte alerte-danger" style="margin-top:.5rem">{{ erreur }}</div>{% endfor %}
+      </div>
+
+      {{ form.submit(class_='btn btn-primary btn-block') }}
+    </form>
+
+    {# rempli en AJAX ; le rendu direct ne sert qu'au repli sans JavaScript #}
+    <div id="resultat-comparer">
+      {% if resultat %}{% include 'partials/resultat_comparer.html' %}{% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

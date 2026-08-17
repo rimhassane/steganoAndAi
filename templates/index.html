@@ -1,50 +1,169 @@
 {% extends 'base.html' %}
+{% from 'partials/illustrations.html' import illu_hero, illu_signer, illu_verifier, illu_detecter_ia, illu_cacher, illu_reveler, illu_comparer %}
+
+{% block titre %}SteganographIA — Authenticité et messages cachés{% endblock %}
+{% block titre_page %}Accueil{% endblock %}
+
 {% block content %}
-  <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div class="card-dark rounded-2xl p-8 text-center">
-      <div class="w-16 h-16 mx-auto rounded-lg bg-gradient-to-tr from-indigo-700 to-violet-500 flex items-center justify-center mb-4 shadow-lg">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 1v22" stroke="white" stroke-width="1.5" stroke-linecap="round"/><path d="M6 8.5c2.5-2 5-2 8 0" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg>
-      </div>
-      <h3 class="text-xl font-semibold mb-2">Signer une image</h3>
-      <p class="text-sm muted">Ajoutez une signature numérique + watermark invisible pour prouver l'origine d'une image.</p>
-      <a href="{{ url_for('sign_image') }}" class="mt-4 inline-block px-4 py-2 btn-accent rounded-full">Signer</a>
-    </div>
 
-    <div class="card-dark rounded-2xl p-8 text-center">
-      <div class="w-16 h-16 mx-auto rounded-lg bg-gradient-to-tr from-emerald-700 to-green-500 flex items-center justify-center mb-4 shadow-lg">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12.5l4 4L21 2" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
-      <h3 class="text-xl font-semibold mb-2">Vérifier une image</h3>
-      <p class="text-sm muted">Détectez si une image contient une signature authentique et qui l'a signée.</p>
-      <a href="{{ url_for('verify_image') }}" class="mt-4 inline-block px-4 py-2 bg-emerald-500 text-white rounded-full">Vérifier</a>
+{# ------------------------------------------------------------------- HERO #}
+<section class="hero anim-entree">
+  <div>
+    <span class="badge badge-accent">Projet MBDS — Stéganographie &amp; IA</span>
+    <h1>Protégez et <span class="texte-degrade">cachez</span> ce que vos images contiennent</h1>
+    <p>
+      Signez vos images pour prouver leur origine, détectez celles générées par IA,
+      et dissimulez des messages secrets dans les pixels — avec redondance et chiffrement optionnels.
+    </p>
+    <div class="hero-actions">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          Mon tableau de bord
+        </a>
+        <a href="{{ url_for('hide_message_route') }}" class="btn btn-ghost">Cacher un message</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary">
+          Commencer gratuitement
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-ghost">J'ai déjà un compte</a>
+      {% endif %}
     </div>
+  </div>
+  <div class="hero-illustration">{{ illu_hero() }}</div>
+</section>
 
-    <div class="card-dark rounded-2xl p-8 text-center">
-      <div class="w-16 h-16 mx-auto rounded-lg bg-gradient-to-tr from-orange-600 to-yellow-400 flex items-center justify-center mb-4 shadow-lg">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 15V9a6 6 0 10-12 0v6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
-      </div>
-      <h3 class="text-xl font-semibold mb-2">Détecter IA</h3>
-      <p class="text-sm muted">Heuristique de détection IA — remplacable par un modèle ML pour une meilleure précision.</p>
-      <a href="{{ url_for('detect_ai') }}" class="mt-4 inline-block px-4 py-2 bg-orange-500 text-white rounded-full">Détecter</a>
+{# --------------------------------------------------------------- CAROUSEL #}
+<section class="carousel anim-entree" style="margin-bottom:2.5rem">
+  <div class="section-head" style="margin-bottom:.75rem">
+    <div>
+      <h2 class="section-title">Les 6 solutions de la plateforme</h2>
+      <p class="section-sub">Glissez pour parcourir — chaque outil est utilisable indépendamment.</p>
     </div>
-  </section>
+  </div>
 
-  <section class="mt-10 card-dark p-8 rounded-2xl">
-    <div class="md:flex md:items-center md:justify-between">
-      <div>
-        <h2 class="text-2xl font-bold shimmer">Comment ça marche</h2>
-        <p class="mt-2 muted text-sm">La plateforme signe les images avec RSA, cache la signature dans les canaux LSB et permet d'extraire + vérifier la signature.</p>
+  <div class="carousel-piste">
+    {# chaque carte = une fonctionnalité ; l'illustration porte le code couleur de sa famille #}
+    <article class="carousel-item">
+      <div class="card card-hover" style="height:100%">
+        {{ illu_signer() }}
+        <h3 class="card-title" style="margin-top:1rem">Signer une image</h3>
+        <p class="card-sub">Signature RSA + watermark invisible pour prouver que l'image vient bien de vous.</p>
+        <a href="{{ url_for('sign_image') if current_user.is_authenticated else url_for('login') }}" class="btn btn-ghost btn-sm" style="margin-top:1rem">Ouvrir</a>
       </div>
-      <div class="mt-4 md:mt-0 flex gap-3">
-        <a href="{{ url_for('register') }}" class="px-4 py-2 bg-transparent border border-white/5 text-sm rounded-md btn-ghost">Créer un compte</a>
-        <a href="{{ url_for('sign_image') }}" class="px-4 py-2 btn-accent rounded-md text-sm">Commencer</a>
-      </div>
-    </div>
+    </article>
 
-    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm muted">
-      <div class="p-4 border border-white/3 rounded-lg">1. Génération d'une paire RSA lors de l'inscription (clé privée chiffrée).</div>
-      <div class="p-4 border border-white/3 rounded-lg">2. Signature sur une représentation normalisée de l'image (LSB cleared) pour robustesse.</div>
-      <div class="p-4 border border-white/3 rounded-lg">3. Payload (username, timestamp, signature) caché dans l'image via LSB et vérifiable par la clé publique.</div>
+    <article class="carousel-item">
+      <div class="card card-hover" style="height:100%">
+        {{ illu_verifier() }}
+        <h3 class="card-title" style="margin-top:1rem">Vérifier une image</h3>
+        <p class="card-sub">Contrôlez si une signature est authentique et identifiez son auteur.</p>
+        <a href="{{ url_for('verify_image') if current_user.is_authenticated else url_for('login') }}" class="btn btn-ghost btn-sm" style="margin-top:1rem">Ouvrir</a>
+      </div>
+    </article>
+
+    <article class="carousel-item">
+      <div class="card card-hover" style="height:100%">
+        {{ illu_detecter_ia() }}
+        <h3 class="card-title" style="margin-top:1rem">Détecter une image IA</h3>
+        <p class="card-sub">Modèle CNN entraîné (dataset CIFAKE) qui estime si l'image est générée par IA.</p>
+        <a href="{{ url_for('detect_ai') if current_user.is_authenticated else url_for('login') }}" class="btn btn-ghost btn-sm" style="margin-top:1rem">Ouvrir</a>
+      </div>
+    </article>
+
+    <article class="carousel-item">
+      <div class="card card-hover" style="height:100%">
+        {{ illu_cacher() }}
+        <h3 class="card-title" style="margin-top:1rem">Cacher un message</h3>
+        <p class="card-sub">Dissimulez un texte dans les pixels, avec redondance et chiffrement AES/RSA optionnels.</p>
+        <a href="{{ url_for('hide_message_route') if current_user.is_authenticated else url_for('login') }}" class="btn btn-ghost btn-sm" style="margin-top:1rem">Ouvrir</a>
+      </div>
+    </article>
+
+    <article class="carousel-item">
+      <div class="card card-hover" style="height:100%">
+        {{ illu_reveler() }}
+        <h3 class="card-title" style="margin-top:1rem">Révéler un message</h3>
+        <p class="card-sub">Le facteur de redondance et l'algorithme utilisés sont retrouvés automatiquement.</p>
+        <a href="{{ url_for('reveal_message_route') if current_user.is_authenticated else url_for('login') }}" class="btn btn-ghost btn-sm" style="margin-top:1rem">Ouvrir</a>
+      </div>
+    </article>
+
+    <article class="carousel-item">
+      <div class="card card-hover" style="height:100%">
+        {{ illu_comparer() }}
+        <h3 class="card-title" style="margin-top:1rem">Comparer la redondance</h3>
+        <p class="card-sub">Mesurez le compromis capacité / robustesse / PSNR pour N = 1, 2 et 3.</p>
+        <a href="{{ url_for('compare_redondance_route') if current_user.is_authenticated else url_for('login') }}" class="btn btn-ghost btn-sm" style="margin-top:1rem">Ouvrir</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="carousel-nav">
+    <div class="carousel-points">
+      {# un point par carte ; le premier est actif au chargement #}
+      <button type="button" class="carousel-point actif" aria-label="Aller à la carte 1"></button>
+      <button type="button" class="carousel-point" aria-label="Aller à la carte 2"></button>
+      <button type="button" class="carousel-point" aria-label="Aller à la carte 3"></button>
+      <button type="button" class="carousel-point" aria-label="Aller à la carte 4"></button>
+      <button type="button" class="carousel-point" aria-label="Aller à la carte 5"></button>
+      <button type="button" class="carousel-point" aria-label="Aller à la carte 6"></button>
     </div>
-  </section>
+    <div class="carousel-fleches">
+      <button type="button" class="carousel-fleche" data-carousel="precedent" aria-label="Précédent">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button type="button" class="carousel-fleche" data-carousel="suivant" aria-label="Suivant">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+{# -------------------------------------------------------- COMMENT ÇA MARCHE #}
+<section class="card anim-entree" style="margin-bottom:2rem">
+  <div class="section-head">
+    <div class="section-icon">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>
+    </div>
+    <div>
+      <h2 class="section-title">Comment ça marche</h2>
+      <p class="section-sub">Trois étapes, de la création du compte à la vérification d'une image.</p>
+    </div>
+  </div>
+
+  <div class="grille grille-3">
+    <div class="card" style="background:rgba(255,255,255,.03)">
+      <span class="badge badge-accent">Étape 1</span>
+      <h4 class="card-title" style="margin-top:.7rem">Paire de clés RSA</h4>
+      <p class="card-sub">À l'inscription, une paire RSA est générée ; la clé privée est chiffrée avec votre mot de passe.</p>
+    </div>
+    <div class="card" style="background:rgba(255,255,255,.03)">
+      <span class="badge badge-accent">Étape 2</span>
+      <h4 class="card-title" style="margin-top:.7rem">Signature normalisée</h4>
+      <p class="card-sub">L'image est signée sur une version aux LSB remis à zéro, pour rester vérifiable après insertion.</p>
+    </div>
+    <div class="card" style="background:rgba(255,255,255,.03)">
+      <span class="badge badge-accent">Étape 3</span>
+      <h4 class="card-title" style="margin-top:.7rem">Payload caché en LSB</h4>
+      <p class="card-sub">Auteur, horodatage et signature sont dissimulés dans les pixels et vérifiés par la clé publique.</p>
+    </div>
+  </div>
+</section>
+
+{% if not current_user.is_authenticated %}
+{# ---------------------------------------------------------------- CTA FINAL #}
+<section class="card anim-entree" style="text-align:center; background:linear-gradient(135deg, rgba(124,92,255,.18), rgba(236,72,153,.14))">
+  <h2 class="section-title">Prêt à protéger vos images ?</h2>
+  <p class="section-sub" style="max-width:34rem;margin:0 auto 1.4rem">
+    Créez un compte en quelques secondes : votre paire de clés est générée automatiquement.
+  </p>
+  <a href="{{ url_for('register') }}" class="btn btn-primary">
+    Créer mon compte
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a>
+</section>
+{% endif %}
+
 {% endblock %}

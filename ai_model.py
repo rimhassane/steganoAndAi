@@ -7,7 +7,10 @@ from PIL import Image
 
 MODEL_PATH = os.environ.get(
     'AI_DETECTOR_MODEL_PATH',
-    os.path.join(os.path.dirname(__file__), 'ai_model', 'ai_detector_final.keras'),
+    # le modèle entraîné est livré à la racine du projet sous le nom ai_detector.keras ;
+    # le chemin par défaut pointait vers un dossier ai_model/ qui n'existe pas, d'où un
+    # FileNotFoundError systématique sur la page de détection.
+    os.path.join(os.path.dirname(__file__), 'ai_detector.keras'),
 )
 IMG_SIZE = (128, 128)
 

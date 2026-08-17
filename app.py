@@ -4,12 +4,12 @@ import json
 import base64
 from datetime import datetime
 
-from flask import Flask, render_template, redirect, url_for, flash, request, send_from_directory
+from flask import Flask, render_template, redirect, url_for, flash, request, send_from_directory, jsonify
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from werkzeug.exceptions import RequestEntityTooLarge
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField, FileField, BooleanField
-from wtforms.validators import InputRequired, Length, Email, EqualTo, Optional
+from wtforms import StringField, PasswordField, SubmitField, FileField, BooleanField, TextAreaField, IntegerField, SelectField
+from wtforms.validators import InputRequired, Length, Email, EqualTo, Optional, NumberRange
 from flask_login import LoginManager, login_user, login_required, current_user, logout_user
 from werkzeug.utils import secure_filename
 
@@ -24,6 +24,7 @@ import io
 from models import db, User, SignedImage
 from config import Config
 from ai_model import predict_ai_image
+import stego_service
 
 import numpy as np
 
@@ -84,13 +85,53 @@ class LoginForm(FlaskForm):
 
 class UploadForm(FlaskForm):
     file = FileField('Image', validators=[InputRequired()])
-    extra_password = PasswordField('Mot de passe (nécessaire pour signer/décrypter clé privée)')
+    # il s'agit du mot de passe DU COMPTE : c'est lui qui a chiffré la clé privée RSA à l'inscription,
+    # il ne peut donc pas être généré ni remplacé, sous peine de rendre la clé privée indéchiffrable
+    extra_password = PasswordField('Votre mot de passe de connexion')
     submit = SubmitField('Envoyer')
 
 
 class ContributionForm(FlaskForm):
     contribute = BooleanField("Je consens à partager mes images pour l'entraînement")
     submit = SubmitField('Enregistrer')
+
+
+class HideMessageForm(FlaskForm):
+    # messages explicites en français : ils sont affichés tels quels à l'utilisateur
+    # (les libellés par défaut de WTForms sont en anglais)
+    file = FileField('Image', validators=[InputRequired(message='Sélectionnez une image.')])
+    message = TextAreaField('Message à cacher', validators=[
+        InputRequired(message='Saisissez le message à cacher.'),
+        Length(max=2000, message='Le message ne peut pas dépasser 2000 caractères.'),
+    ])
+    n = IntegerField('Facteur de redondance (N)', validators=[
+        InputRequired(message='Indiquez un facteur de redondance.'),
+        NumberRange(min=1, max=255, message='Le facteur N doit être compris entre 1 et 255.'),
+    ], default=1)
+    use_encryption = BooleanField('Chiffrer le message avant de le cacher')
+    algo = SelectField('Algorithme', choices=[('AES', 'AES (mot de passe)'), ('RSA', 'RSA (clé publique/privée)')])
+    key = StringField('Clé (laisser vide pour génération automatique)', validators=[Optional()])
+    submit = SubmitField('Encoder')
+
+
+class RevealMessageForm(FlaskForm):
+    file = FileField('Image', validators=[InputRequired(message='Sélectionnez une image.')])
+    key = StringField('Clé de déchiffrement (si le message est chiffré)', validators=[Optional()])
+    submit = SubmitField('Décoder')
+
+
+class CompareForm(FlaskForm):
+    file = FileField('Image', validators=[InputRequired(message='Sélectionnez une image.')])
+    message = TextAreaField('Message à tester', validators=[
+        InputRequired(message='Saisissez le message servant au test.'),
+        Length(max=2000, message='Le message ne peut pas dépasser 2000 caractères.'),
+    ])
+    # saisie libre : l'utilisateur choisit les facteurs à comparer (ex. « 1, 4, 7 »),
+    # au lieu de subir un 1/2/3 imposé. La valeur par défaut ne fait que pré-remplir le champ.
+    facteurs = StringField('Facteurs N à comparer',
+                           validators=[InputRequired(message='Indiquez au moins un facteur N à comparer.')],
+                           default=lambda: ', '.join(str(n) for n in stego_service.COMPARER_FACTEURS_N))
+    submit = SubmitField('Comparer')
 
 
 @login_manager.user_loader
@@ -357,8 +398,11 @@ def sign_image():
 
         try:
             private_key = load_private_key_from_encrypted(current_user.private_key_encrypted, password)
-        except Exception as e:
-            flash('Mot de passe invalide pour la clé privée.', 'danger')
+        except Exception:
+            # message orienté action : on précise QUEL mot de passe est attendu, la confusion
+            # avec une éventuelle "clé de signature" étant la cause d'erreur la plus fréquente
+            flash("Mot de passe incorrect. Saisissez le mot de passe de votre compte "
+                  "(celui de la connexion) : c'est lui qui protège votre clé privée.", 'danger')
             return redirect(request.url)
 
         filename = secure_filename(file.filename)
@@ -489,6 +533,156 @@ def detect_ai():
             flash("Erreur lors de l'analyse de l'image par le modèle IA.", 'danger')
 
     return render_template('detect-ai.html', form=form, result=result)
+
+
+def _est_requete_ajax() -> bool:
+    """Vrai si le formulaire a été soumis en arrière-plan par app.js plutôt que par le navigateur.
+
+    Permet de servir les deux chemins avec le même code : fragment HTML pour l'AJAX (la page
+    n'est pas rechargée), page complète sinon (JavaScript désactivé -> l'application reste utilisable).
+    """
+    return request.headers.get('X-Requested-With') == 'fetch'
+
+
+def _reponse_ajax(html: str, ok: bool = True):
+    """Réponse standard des soumissions en arrière-plan : { ok, html }.
+
+    "ok" indique à app.js s'il doit remplacer le formulaire par le résultat (succès)
+    ou seulement afficher le fragment dans la zone de message (erreur).
+    """
+    return jsonify({'ok': ok, 'html': html})
+
+
+def _erreur_fragment(message: str):
+    """Erreur renvoyée sous forme de fragment HTML, affichée sans recharger la page."""
+    return _reponse_ajax(render_template('partials/alerte.html', message=message, categorie='danger'), ok=False)
+
+
+@app.route('/hide-message', methods=['GET', 'POST'])
+@login_required
+def hide_message_route():
+    form = HideMessageForm()
+    resultat = None
+    ajax = _est_requete_ajax()
+
+    if form.validate_on_submit():
+        file = request.files.get('file')
+        erreur = None
+
+        if not file or file.filename == '':
+            erreur = 'Aucun fichier sélectionné.'
+        elif not allowed_file(file.filename) or file.mimetype not in ALLOWED_MIMES:
+            erreur = 'Type de fichier non autorisé. Seuls PNG/JPG/JPEG acceptés.'
+        else:
+            try:
+                pil_image = Image.open(io.BytesIO(file.read()))
+                image_resultat, extra = stego_service.encode(
+                    pil_image, form.message.data,
+                    use_encryption=form.use_encryption.data,
+                    algo=form.algo.data,
+                    key=form.key.data or '',
+                    n=form.n.data,
+                )
+                safe_name = f"{current_user.username}_msg_{int(datetime.utcnow().timestamp())}.png"
+                image_resultat.save(os.path.join(app.config['UPLOAD_FOLDER'], safe_name), format='PNG')
+                resultat = {'filename': safe_name, **extra}
+                # pas de flash ici : l'écran de résultat annonce déjà le succès, un bandeau en plus
+                # ne ferait que dupliquer l'information au-dessus du bouton de téléchargement
+            except ValueError as e:
+                erreur = str(e)
+
+        if erreur:
+            if ajax:
+                return _erreur_fragment(erreur)
+            flash(erreur, 'danger')
+        elif ajax:
+            # seul l'écran de résultat est renvoyé : app.js remplace le formulaire par ce fragment
+            return _reponse_ajax(render_template('partials/resultat_cacher.html', resultat=resultat))
+
+    elif ajax and request.method == 'POST':
+        # échec de validation WTForms (message vide, N hors bornes, jeton CSRF expiré…)
+        premier = next((msg for erreurs in form.errors.values() for msg in erreurs), 'Formulaire invalide.')
+        return _erreur_fragment(premier)
+
+    return render_template('hide-message.html', form=form, resultat=resultat)
+
+
+@app.route('/reveal-message', methods=['GET', 'POST'])
+@login_required
+def reveal_message_route():
+    form = RevealMessageForm()
+    resultat = None
+    ajax = _est_requete_ajax()
+
+    if form.validate_on_submit():
+        file = request.files.get('file')
+
+        if not file or file.filename == '':
+            resultat = {'ok': False, 'message': 'Aucun fichier sélectionné.'}
+        elif not allowed_file(file.filename) or file.mimetype not in ALLOWED_MIMES:
+            resultat = {'ok': False, 'message': 'Type de fichier non autorisé. Seuls PNG/JPG/JPEG acceptés.'}
+        else:
+            try:
+                pil_image = Image.open(io.BytesIO(file.read()))
+                message = stego_service.decode(pil_image, form.key.data or '')
+                resultat = {'ok': True, 'message': message}
+            except ValueError as e:
+                resultat = {'ok': False, 'message': str(e)}
+
+        if ajax:
+            # succès comme échec sont rendus par le même fragment, inséré sous le formulaire :
+            # ok=False évite que le formulaire soit remplacé, l'utilisateur peut corriger sa clé
+            return _reponse_ajax(render_template('partials/resultat_reveler.html', resultat=resultat),
+                                 ok=False)
+
+    elif ajax and request.method == 'POST':
+        premier = next((msg for erreurs in form.errors.values() for msg in erreurs), 'Formulaire invalide.')
+        return _erreur_fragment(premier)
+
+    return render_template('reveal-message.html', form=form, resultat=resultat)
+
+
+@app.route('/compare-redondance', methods=['GET', 'POST'])
+@login_required
+def compare_redondance_route():
+    form = CompareForm()
+    resultat = None
+    ajax = _est_requete_ajax()
+
+    if form.validate_on_submit():
+        file = request.files.get('file')
+        erreur = None
+
+        if not file or file.filename == '':
+            erreur = 'Aucun fichier sélectionné.'
+        elif not allowed_file(file.filename) or file.mimetype not in ALLOWED_MIMES:
+            erreur = 'Type de fichier non autorisé. Seuls PNG/JPG/JPEG acceptés.'
+        else:
+            try:
+                # la saisie des facteurs est validée avant tout traitement : un « 1, 4, abc »
+                # doit produire un message clair, pas une erreur générique en fin de calcul
+                facteurs = stego_service.analyser_facteurs(form.facteurs.data)
+                pil_image = Image.open(io.BytesIO(file.read()))
+                resultat = stego_service.executer_comparaison(pil_image, form.message.data, facteurs=facteurs)
+            except ValueError as e:
+                erreur = str(e)
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                erreur = 'Erreur lors de la comparaison.'
+
+        if erreur:
+            if ajax:
+                return _erreur_fragment(erreur)
+            flash(erreur, 'danger')
+        elif ajax:
+            return _reponse_ajax(render_template('partials/resultat_comparer.html', resultat=resultat), ok=False)
+
+    elif ajax and request.method == 'POST':
+        premier = next((msg for erreurs in form.errors.values() for msg in erreurs), 'Formulaire invalide.')
+        return _erreur_fragment(premier)
+
+    return render_template('compare-redondance.html', form=form, resultat=resultat)
 
 
 @app.cli.command('init-db')

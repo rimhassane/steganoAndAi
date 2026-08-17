@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from 'partials/illustrations.html' import illu_reveler %}
+{% from 'partials/champs.html' import zone_fichier %}
+
+{% block titre %}Révéler un message — SteganographIA{% endblock %}
+{% block titre_page %}Révéler un message caché{% endblock %}
+
+{% block content %}
+<div class="contenu-moyen anim-entree">
+
+  <div class="card" style="margin-bottom:1.25rem;background:linear-gradient(135deg, rgba(16,185,129,.16), rgba(34,211,238,.08))">
+    <div class="grille grille-2" style="align-items:center">
+      <div>
+        <span class="badge badge-success">Détection automatique</span>
+        <h1 class="section-title" style="margin-top:.8rem">Récupérez le message dissimulé</h1>
+        <p class="section-sub">
+          Le facteur de redondance et l'algorithme de chiffrement sont lus directement dans l'image :
+          vous n'avez à fournir que la clé, et seulement si le message est chiffré.
+        </p>
+      </div>
+      <div>{{ illu_reveler() }}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    {# data-message seul : le résultat s'insère sous le formulaire, qui reste utilisable
+       pour réessayer avec une autre clé sans avoir à tout ressaisir #}
+    <form method="post" enctype="multipart/form-data" novalidate
+          data-ajax data-message="#resultat-reveler">
+      {{ form.hidden_tag() }}
+
+      <label class="form-label">{{ form.file.label.text }}</label>
+      {{ zone_fichier(form.file, "L'image encodée par la plateforme (PNG)") }}
+
+      <div class="champ">
+        {{ form.key.label }}
+        {{ form.key(placeholder="Laissez vide si le message n'est pas chiffré") }}
+      </div>
+
+      {{ form.submit(class_='btn btn-success btn-block') }}
+    </form>
+
+    {# rempli en AJAX ; le rendu direct ci-dessous ne sert qu'au repli sans JavaScript #}
+    <div id="resultat-reveler" style="margin-top:1.5rem">
+      {% if resultat %}{% include 'partials/resultat_reveler.html' %}{% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{# Écran de résultat de « Cacher un message ».
+   Fragment volontairement isolé : il est rendu soit dans la page complète (si JavaScript est
+   désactivé, le formulaire retombe sur un POST classique), soit renvoyé seul en réponse AJAX.
+   Une seule source de vérité pour les deux chemins. #}
+<div class="card" style="text-align:center">
+  <div class="icone-cercle icone-succes" style="width:64px;height:64px">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+  </div>
+  <h1 class="section-title">Message caché avec succès</h1>
+  <p class="section-sub" style="margin-bottom:1.5rem">Votre image est prête à être téléchargée.</p>
+
+  <a href="{{ url_for('uploaded_file', filename=resultat.filename) }}" download class="btn btn-primary btn-block">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 12l5 5 5-5M5 21h14"/></svg>
+    Télécharger l'image
+  </a>
+
+  {% set cle_generee = resultat.aes_passphrase or resultat.rsa_private_key_pem %}
+  {% if cle_generee %}
+    {# la clé n'est affichée qu'ici et une seule fois : elle n'est stockée nulle part #}
+    <div style="text-align:left;margin-top:1.75rem">
+      <div class="alerte alerte-warning">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <span>
+          <strong>Conservez ce code secret.</strong> Il est indispensable pour relire le message,
+          et il ne sera plus jamais affiché.
+        </span>
+      </div>
+
+      <label class="form-label">{{ "Clé privée RSA" if resultat.rsa_private_key_pem else "Code secret (AES)" }}</label>
+      <div class="code-block" id="cle-generee">{{ cle_generee }}</div>
+      <button type="button" class="btn btn-ghost btn-sm" data-copier="#cle-generee" style="margin-top:.6rem">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+        Copier le code
+      </button>
+    </div>
+  {% endif %}
+
+  {# recharge volontairement la page : on repart d'un formulaire vierge #}
+  <a href="{{ url_for('hide_message_route') }}" style="margin-top:1.5rem;display:inline-block;color:var(--text-muted);font-size:.85rem;text-decoration:none">
+    Cacher un autre message
+  </a>
+</div>
