@@ -1,131 +1,155 @@
-# SteganographIA — Plateforme demo (Flask)
+# SteganographIA
 
-Projet de démonstration pour authentifier et vérifier le contenu visuel produit par des créateurs via stéganographie et signatures numériques.
+Plateforme web (Flask) qui permet de **signer une image** pour prouver son origine,
+de **détecter les images générées par IA**, et de **cacher un message secret** dans les pixels
+avec redondance et chiffrement optionnels.
 
-Fonctionnalités principales
-- Inscription: génération d'une paire RSA (clé publique stockée, clé privée chiffrée avec le mot de passe utilisateur)
-- Signer une image: signature numérique + watermark invisible (LSB stegano)
-- Vérifier une image: extraire la signature cachée et vérifier l'authenticité
-- Détecter IA: modèle CNN entraîné (projet `ai_detector`, TensorFlow/Keras, dataset CIFAKE)
+Projet pédagogique MBDS.
 
-Technos / bibliothèques
-- Flask, Flask-Login, Flask-SQLAlchemy, Flask-WTF
-- Pillow, cryptography, stegano
-- TensorFlow/Keras (modèle CNN de détection d'images IA)
+---
 
-Installation (local)
-1. Créez et activez votre environnement virtuel Python 3.10+:
+## Démarrage rapide
+
+**Prérequis** : Python 3.10 ou plus récent.
+
+### 1. Créer l'environnement virtuel
 
 ```powershell
-python -m venv .venv; .\.venv\Scripts\Activate.ps1
+python -m venv .venv
 ```
 
-2. Installez les dépendances:
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 2. Installer les dépendances
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-3. Initialisez la base de données:
+> L'installation prend plusieurs minutes : TensorFlow pèse environ 600 Mo.
+
+### 3. Créer la base de données
 
 ```powershell
 flask --app app init-db
 ```
 
-4. Lancez l'application localement:
+### 4. Lancer l'application
 
 ```powershell
-$env:FLASK_APP = 'app'; flask run
+python app.py
 ```
 
-Utilisation
-- Créez un compte (clé RSA générée à l'inscription)
-- Connectez-vous, allez sur "Signer une image" — fournissez le mot de passe pour déchiffrer la clé privée
-- Téléchargez l'image signée depuis le tableau de bord et testez la page "Vérifier" pour extraire la signature.
+Ouvrir **http://127.0.0.1:5000** dans le navigateur.
 
-Exemple d'utilisation rapide
-1. Créez un compte test via l'interface web.
-2. Connectez-vous et allez sur "Signer une image" — importez une image PNG/JPG et entrez votre mot de passe (pour déchiffrer la clé privée et signer).
-3. L'image signée est stockée dans `static/uploads/` et listée dans le tableau de bord.
-4. Déconnectez-vous, puis testez la page "Vérifier une image" en téléchargeant l'image signée — l'application extraira la signature cachée et la vérifiera avec la clé publique stockée.
+---
 
-Sécurité & limitations
-- Clé privée chiffrée avec mot de passe (BestAvailableEncryption) — l'utilisateur doit fournir son mot de passe pour signer.
-- Le système actuel est une démo pédagogique — pour production, renforcer la gestion de clés, HSM, TLS, rate-limiting et audits.
+## Premiers pas
 
-Fichiers clés
-- `app.py`, `models.py`, `config.py` — coeur de l'app
-- `templates/` — pages HTML
-- `static/uploads/` — images signées uploadées
-- `ai_model.py` — chargement et inférence du modèle CNN de détection IA
-- `ai_model/ai_detector_final.keras` — poids du modèle entraîné (issu du projet `ai_detector`)
+1. **Créer un compte** — une paire de clés RSA est générée automatiquement ; la clé privée est
+   chiffrée avec votre mot de passe.
+2. **Cacher un message** — choisissez une image PNG, tapez un message, réglez le facteur de
+   redondance N, puis téléchargez l'image produite. Si vous activez le chiffrement sans fournir
+   de clé, une clé est générée et affichée **une seule fois** : conservez-la.
+3. **Révéler un message** — rechargez l'image et fournissez la clé si le message était chiffré.
+   Le facteur N et l'algorithme sont retrouvés automatiquement dans l'image.
 
-## Détection IA (intégration du modèle CNN)
+---
 
-### Architecture du CNN
-Le modèle de détection d'IA utilise une architecture **Convolutional Neural Network (CNN)** optimisée pour la classification binaire (IA vs. Réel) :
+## Les 6 modules
 
-- **Couches de convolution (Conv2D)** : extraction des caractéristiques visuelles avec filtres multiples
-- **Couches de pooling (MaxPooling2D)** : réduction de la dimensionnalité et extraction des features dominantes
-- **Couches dense (Dense)** : classification finale avec activation softmax ou sigmoid
-- **Dropout & BatchNorm** : régularisation pour éviter l'overfitting
-- **Input shape** : images redimensionnées en 224×224 pixels (RGB)
-- **Optimiseur** : Adam avec learning rate adaptatif
-- **Loss function** : Binary Crossentropy ou Categorical Crossentropy selon la configuration
+| Module | Ce qu'il fait |
+|---|---|
+| Signer une image | Signature RSA + watermark invisible (LSB) prouvant l'auteur |
+| Vérifier une image | Extrait la signature cachée et contrôle son authenticité |
+| Détecter IA | Modèle CNN (dataset CIFAKE) estimant si l'image est générée par IA |
+| Cacher un message | Dissimule un texte dans les pixels (LSB), avec redondance et AES/RSA optionnels |
+| Révéler un message | Extrait le message caché, N et algorithme auto-détectés |
+| Comparer la redondance | Mesure le compromis capacité / robustesse / PSNR pour les facteurs N choisis |
 
-### Données d'entraînement (CIFAKE Dataset)
-- **Dataset** : CIFAKE — 100k images équilibrées (50% réelles, 50% générées par IA)
-- **Source** : https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images
-- **Classes** : 
-  - REAL : images authentiques (provenance diverse)
-  - FAKE : images générées par modèles IA (StyleGAN, DALL-E, etc.)
-- **Split** : 70% entraînement, 15% validation, 15% test
-- **Preprocessing** : normalisation (0-1), augmentation de données (rotation, flip, zoom)
+### À propos de la redondance (N)
 
-### Performance du modèle
-- **Accuracy** : ~95% en validation
-- **Precision / Recall** : équilibré pour minimiser faux positifs et faux négatifs
-- **Temps d'inférence** : ~200-300ms par image (CPU), ~50ms (GPU)
-- **Taille du modèle** : ~75 Mo (fichier .keras)
+Chaque octet du message est écrit **N fois** dans l'image. À la lecture, un **vote majoritaire**
+entre les copies corrige les erreurs si une image a été altérée.
 
-### Intégration dans SteganographIA
-- Le modèle vient du projet séparé `ai_detector` (entraînement TensorFlow/Keras sur CIFAKE).
-- Le fichier de poids `ai_detector_final.keras` (~75 Mo) doit être présent dans `ai_model/` — copiez-le depuis le projet `ai_detector` si absent (non versionné dans Git, voir `.gitignore`).
-- `ai_model.py` charge le modèle une seule fois en mémoire (lazy loading) au premier appel de `/detect-ai`, puis réutilise l'instance pour les requêtes suivantes.
-- Convention de sortie du modèle : 
-  - **score < 0.5** → image générée par IA (FAKE) ⚠️
-  - **score >= 0.5** → image réelle (REAL) ✓
-- Le chemin du modèle peut être surchargé via la variable d'environnement `AI_DETECTOR_MODEL_PATH`.
-- `tensorflow` est ajouté à `requirements.txt` — l'installation peut prendre plusieurs minutes et quelques centaines de Mo (première installation).
+- **N = 1** : LSB classique, capacité maximale, aucune tolérance aux erreurs.
+- **N = 3** : chaque octet est écrit 3 fois ; si une copie est corrompue, les 2 autres l'emportent.
 
-### Utilisation de la détection IA
-1. Naviguez vers la page `/detect-ai` (ou via le menu "Détecter IA")
-2. Téléchargez une image (PNG, JPG, JPEG, GIF, WebP)
-3. Le modèle affiche :
-   - **Confiance (Confidence)** : pourcentage de certitude
-   - **Verdict** : REAL (✓ Authentique) ou FAKE (⚠️ Générée par IA)
-   - **Détails** : score brut, temps de traitement
-4. Résultats sauvegardés dans la base de données pour analyse
+Plus N est grand, plus le message résiste — mais moins il reste de place utile. C'est le compromis
+que le module « Comparer » permet de mesurer.
 
-### Entraînement et fine-tuning du modèle
-- Voir le projet `ai_detector/` pour scripts d'entraînement (`train.py`, `download_dataset.py`)
-- **Retrain** sur nouveau dataset : exécuter `ai_detector/train.py` et remplacer `ai_detector_final.keras`
-- **Évaluation** : `ai_detector/compare_models.py` pour benchmarking
-- **Inference** : `ai_detector/predict.py` pour test standalone
+> Un N **pair** (2, 4…) n'apporte quasiment rien : avec 2 copies dont une corrompue, le vote est à
+> égalité et rien ne permet de trancher. Préférez un N impair.
 
-UI / Frontend
-- Interface responsive construite avec Tailwind CSS (CDN) pour prototypage rapide
-- Drag & drop et prévisualisation côté client lors des uploads
-- Tableau de bord avec miniatures, téléchargement direct et visualisation du payload (signature + timestamp)
-- Copy-to-clipboard pour la signature et modals pour détails
+---
 
- - Thème visuel
- - Nouvel habillage sombre (dark theme) avec motifs visuels, gradients, et composants "glass" pour une apparence moderne
- - Cards sombres, modals intégrées, animations légères (shimmer) et icônes simplifiées pour meilleure lisibilité
- - Conçu pour être un prototype visuel prêt à itérer (Tailwind + CSS personnalisée)
+## Configuration (`.env`)
 
-Contribution et entraînement du modèle
-- Les utilisateurs peuvent consentir à partager leurs images signées pour entraîner le modèle de détection IA via la page `/contribute`.
-- Lors de l'inscription, une case "contribution" permet d'activer l'opt-in et d'indiquer une organisation.
-- Les images peuvent être marquées individuellement `shared_for_training=True` par l'utilisateur ; seules les images marquées et les utilisateurs ayant consenti seront utilisées.
-- Pour la production, anonymisation, vérification légale du consentement et gestion des droits doivent être ajoutées.
+Copier `.env.example` en `.env` et ajuster si besoin :
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `SECRET_KEY` | Clé de session Flask — **à changer** | `change_this...` |
+| `DATABASE_URL` | Base de données | `sqlite:///steganograph.db` |
+| `REDONDANCE_PAR_DEFAUT` | N pré-rempli dans le formulaire | `1` |
+| `RSA_TAILLE_CLE_BITS` | Taille des clés RSA générées | `2048` |
+| `COMPARER_CORRUPTION_POURCENTAGE` | % de pixels altérés lors du test de robustesse | `5` |
+| `COMPARER_NB_ESSAIS` | Nombre de tirages moyennés par comparaison | `15` |
+| `AI_DETECTOR_MODEL_PATH` | Chemin du modèle CNN | `ai_detector.keras` |
+
+---
+
+## Structure du projet
+
+```
+app.py                 Routes Flask et formulaires
+models.py              Modèles de base de données (User, SignedImage)
+config.py              Configuration Flask
+ai_model.py            Chargement et inférence du modèle CNN
+
+stego_layer.py         LSB : insertion, extraction, redondance, vote majoritaire, PSNR
+crypto_layer.py        Chiffrement AES / RSA (indépendant de la stéganographie)
+stego_service.py       Orchestration des deux couches + comparaison
+
+templates/             Pages HTML (Jinja)
+templates/partials/    Fragments réutilisables (illustrations, résultats, champs)
+static/css/theme.css   Thème et composants (aucune dépendance externe)
+static/js/app.js       Interactions : sidebar, upload, AJAX, modales
+ai_detector/           Scripts d'entraînement du modèle et diagrammes UML
+```
+
+Les trois couches `stego_layer`, `crypto_layer` et `stego_service` sont **indépendantes** :
+la couche stéganographique ignore si les octets qu'elle cache sont chiffrés ou non.
+
+---
+
+## Problèmes courants
+
+**« Mot de passe incorrect » en signant une image**
+C'est le mot de passe **de votre compte** qui est demandé : c'est lui qui chiffre votre clé privée
+RSA. Il ne peut donc pas être généré ni remplacé.
+
+**« Marqueur introuvable » en révélant un message**
+L'image ne contient pas de message caché, ou elle a été réenregistrée en JPEG. Utilisez toujours
+l'image **PNG** produite par la plateforme : un format avec perte détruit les bits de poids faible.
+
+**« Modèle introuvable » sur la détection IA**
+Le fichier `ai_detector.keras` (~78 Mo) doit être à la racine du projet.
+
+**L'installation ou le premier chargement est très lent**
+TensorFlow est volumineux et le modèle n'est chargé en mémoire qu'au premier appel de
+« Détecter IA ». Les appels suivants sont rapides.
+
+---
+
+## Pour aller plus loin
+
+- [Documentation du modèle de détection IA](docs/detection-ia.md) — architecture du CNN,
+  dataset CIFAKE, performances et ré-entraînement.
+
+## Limites connues
+
+Prototype pédagogique. Pour une mise en production, il faudrait renforcer la gestion des clés
+(HSM), activer HTTPS, ajouter une limitation de débit et un journal d'audit.
